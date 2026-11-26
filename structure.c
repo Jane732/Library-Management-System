@@ -7,13 +7,18 @@
 #include<stdlib.h>
 struct record
 {
-    char title[50];
+    /*char title[50];
     char author[50];
     char publisher[50];
+    */
+    char *title;
+    char *author;
+    char *publisher;
     int id;
     int quantity;
     int issued;
 };
+
 /*int currentbooks(struct record *book)
     {
         return sizeof(book)/sizeof(struct record);
@@ -21,14 +26,36 @@ struct record
     well, book is a pointer variable and operand sizeof when used on a pointer variable will
     give 8 bytes i.e. the size of the pointer varibale
     so u cant use sizeof(book)/sizeof(struct record) to calculate the current no of books
-    */   
-
+*/ 
+// function to store any legnth of string using dynamic memory allocation
+char *getname(char prompt[])
+{
+    char *temp;
+    int size=10;
+    int i=0;
+    char ch;
+    temp=(char *)calloc(size,sizeof(char));
+    printf("%s",prompt);
+    while((ch=getchar())!='\n')
+    {
+        if(size-i==1)
+        {
+            size=size*2;
+            char *cptr=realloc(temp,size*sizeof(char));
+            if(cptr==NULL){printf("memory allocation failed\n"); return NULL;}
+            temp=cptr;
+        }
+        temp[i]=ch;
+        i++;
+    } temp[i]='\0';
+    return temp;
+}
 //function to take input book details
 void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
     printf("input all the book details\n");
     for (int i = startingIndex; i < endingIndex; i++)
     {
-        printf("enter book title: ");
+        /*printf("enter book title: ");
         fgets(book[i].title,50,stdin);
         book[i].title[strcspn(book[i].title,"\n")]='\0';
         printf("enter book author: ");
@@ -37,6 +64,10 @@ void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
         printf("enter book publsiher: ");
         fgets(book[i].publisher,50,stdin);
         book[i].publisher[strcspn(book[i].publisher,"\n")]='\0';
+        */
+        book[i].title = getname("Enter book title: ");
+        book[i].author = getname("Enter author name: ");
+        book[i].publisher = getname("Enter publisher name: ");
         printf("enter book id and quantity: ");
         scanf("%d %d",&book[i].id,&book[i].quantity);
         getchar();
@@ -44,6 +75,8 @@ void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
 
 
 }
+
+
 
 
 
@@ -107,8 +140,10 @@ void addbooks(struct record **book_ptr,int *capacity,int *current_no_books)
     }
     else
     {
+
         inputBookDetails(*current_no_books,*current_no_books+additional,*book_ptr);
     }
+    *current_no_books=currentNoBooks(*book_ptr,*capacity);
 }
 int main()
 {
