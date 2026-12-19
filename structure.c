@@ -35,6 +35,8 @@ char *getname(char prompt[])
     int i=0;
     char ch;
     temp=(char *)calloc(size,sizeof(char));
+    while(i==0)
+    {
     printf("%s",prompt);
     while((ch=getchar())!='\n')
     {
@@ -47,8 +49,10 @@ char *getname(char prompt[])
         }
         temp[i]=ch;
         i++;
-    } temp[i]='\0';
-    return temp;
+    } 
+    }   
+        temp[i]='\0';
+        return temp;
 }
 //function to take input book details
 void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
@@ -75,9 +79,6 @@ void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
 
 
 }
-
-
-
 
 
 
@@ -112,8 +113,9 @@ void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
 int currentNoBooks(struct record *book, int capacity){
         int current_no_books=0;
         for (int i = 0; i < capacity; i++)
-        {
-            if(strcmp(book[i].title,"")!=0){current_no_books++;}
+        {   
+            if(book[i].title!=NULL){current_no_books++;}
+            //if(strcmp(book[i].title,"")!=0){current_no_books++;}
         }
         return current_no_books;
         
@@ -134,6 +136,12 @@ void addbooks(struct record **book_ptr,int *capacity,int *current_no_books)
         temp=realloc(*book_ptr,(*capacity+additional-diff)*sizeof(struct record));
         if(temp==NULL){printf("memory allocation failed\n"); return;}
 
+        int old_capacity=*capacity;
+        for (int i = old_capacity; i < *current_no_books+additional; i++)
+        {
+            temp[i]=(struct record){0};
+        }
+        
         *capacity=*capacity+additional-diff;
         *book_ptr=temp;
         inputBookDetails(*current_no_books,*capacity,*book_ptr);
@@ -145,19 +153,82 @@ void addbooks(struct record **book_ptr,int *capacity,int *current_no_books)
     }
     *current_no_books=currentNoBooks(*book_ptr,*capacity);
 }
+
+// function to sort books by id 
+void sortByID(struct record *book,int current_no_books)
+{
+    int n=current_no_books;
+    for (int i = 0; i < n-1; i++)
+    {
+        for (int j = 0; j < n-1-i; j++)
+        {
+            if(book[j].id>book[j+1].id)
+            {
+                struct record temp;
+                temp=book[j];
+                book[j]=book[j+1];
+                book[j+1]=temp;
+            }
+        }
+        
+    }
+    
+}
+
+// fucntion for binary search by id
+int binaryID(struct record *book,int current_no_books,int keyId)
+{
+    //sortByID(book,current_no_books);
+    int low=0;
+    int high=current_no_books-1;
+    while(low<=high)
+    {
+        int mid=(low+high)/2;
+        if(keyId==book[mid].id){return mid;}
+        else if(keyId>book[mid].id){low=mid+1;}
+        else if(keyId<book[mid].id){high=mid-1;}
+    } return -1;
+}
+
+//function to search for books by id
+void searchById(struct record *book,int current_no_books)
+{
+    int keyId;
+    printf("enter book id for search: ");
+    scanf("%d",&keyId);
+    getchar();
+    sortByID(book,current_no_books);
+    int index=binaryID(book,current_no_books,keyId);
+    if(index!=-1)
+    {
+        printf("the book u were looking for was found\n");
+        printf("%-25s %-8s %-20s %-20s %-12s %-8s\n",
+       "BOOK TITLE", "ID", "AUTHOR", "PUBLISHER", "QUANTITY", "ISSUED");
+        printf("-------------------------------------------------------------------------------------------------\n");
+        printf("%-25s %-8d %-20s %-20s %-12d %-8d\n",
+           book[index].title,
+           book[index].id,
+           book[index].author,
+           book[index].publisher,
+           book[index].quantity,
+           book[index].issued);
+    }
+    else{printf("book not found\n");}
+    }
+
+
+
 int main()
 {
     int initial_no_books;
     int current_no_books=0;
     int capacity=0;
-    int response;
     struct record *book;
     printf("how many books do u want to enter initially? ");
     scanf("%d",&initial_no_books);
     getchar();
     book = (struct record*)calloc(initial_no_books,sizeof(struct record));
     if(book==NULL){printf("memory allocation failed\n"); return 1;}
-
     inputBookDetails(0,initial_no_books,book);
     /*printf("input book details\n");
     for (int i = 0; i < initial_no_books; i++)
@@ -177,12 +248,53 @@ int main()
     }*/
     capacity=initial_no_books;
     current_no_books=currentNoBooks(book,capacity);
-    display(book,capacity);
+
+    /*display(book,capacity);
     printf("do u want to add books(1/0): ");
     scanf("%d",&response);
     getchar();
     if(response==1){addbooks(&book,&capacity,&current_no_books);
     display(book,capacity);}
     else{printf("okay\n");}
+    */
+
+    int choice;
+    do
+    {
+        printf("\n1.Display all books\n");
+        printf("\n2.Add books\n");
+        printf("\n3.Search book by id\n");
+        printf("\n4.View current no of books\n");
+        printf("\n5.Exit\n");
+        printf("enter choice: ");
+        scanf("%d",&choice);
+        getchar();
+        switch (choice)
+        {
+            case 1: display(book,capacity);
+            break;
+            case 2: addbooks(&book,&capacity,&current_no_books);
+            break;
+            case 3: searchById(book,current_no_books);
+            break;
+            case 4: printf("the current no of books is %d\n",currentNoBooks(book,capacity));
+            break;
+            case 5: printf("exiting library system\n");
+                    break;
+
+            default: printf("invalid input, try again\n");
+            
+            
+        }
+    } while (choice!=5);
+    
+    printf("thank you\n");
     free(book);
+    for (int i = 0; i < capacity; i++)
+    {
+        free(book[i].title);
+        free(book[i].author);
+        free(book[i].publisher);
+    }
+    
 }
