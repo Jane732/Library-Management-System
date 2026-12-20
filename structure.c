@@ -49,7 +49,7 @@ char *getname(char prompt[])
         }
         temp[i]=ch;
         i++;
-    } 
+    } if(i==0){printf("invalid input, try again\n");}
     }   
         temp[i]='\0';
         return temp;
@@ -97,7 +97,8 @@ void inputBookDetails(int startingIndex,int endingIndex, struct record *book){
         printf("-------------------------------------------------------------------------------------------------\n");
 
         for (int i = 0; i < capacity; i++)
-        { if(strcmp(book[i].title,"")!=0)
+        { //if(strcmp(book[i].title,"")!=0)
+            if(book[i].title!=NULL)
         {
            printf("%-25s %-8d %-20s %-20s %-12d %-8d\n",
            book[i].title,
@@ -216,10 +217,45 @@ void searchById(struct record *book,int current_no_books)
     else{printf("book not found\n");}
     }
 
+void searchByauthor(struct record *book,int current_no_books)
+{
+    char *search_author = getname("enter the author name you are looking for: ");
+    struct record ** matches;
+    matches=(struct record **)calloc(current_no_books,sizeof(struct record *));
+    int j=0;
+    for (int i = 0; i < current_no_books; i++)
+    {
+        if(strcmp(book[i].author,search_author)==0)
+        {
+            matches[j]=&book[i];
+            j++;
+        }
+    }
+    int total_matches=j;
+    if(j==0){print("no matches found\n");       return;}
+    else
+    {
+        printf("total no of books by the author is %d\n",total_matches);
+         printf("%-25s %-8s %-20s %-20s %-12s %-8s\n",
+       "BOOK TITLE", "ID", "AUTHOR", "PUBLISHER", "QUANTITY", "ISSUED");
+        printf("-------------------------------------------------------------------------------------------------\n");
+        for(int i=0;i<total_matches;i++)
+        {
+           printf("%-25s %-8d %-20s %-20s %-12d %-8d\n",
+           matches[i]->title,
+           matches[i]->id,
+           matches[i]->author,
+           matches[i]->publisher,
+           matches[i]->quantity,
+           matches[i]->issued);
+        }
+}
+
 
 
 int main()
-{
+{   
+    printf("WELCOME TO LIBRARY MANAGEMENT SYSTEM\n");
     int initial_no_books;
     int current_no_books=0;
     int capacity=0;
@@ -260,7 +296,7 @@ int main()
 
     int choice;
     do
-    {
+    {   printf("-------------------------------------------------------------------------\n");
         printf("\n1.Display all books\n");
         printf("\n2.Add books\n");
         printf("\n3.Search book by id\n");
